@@ -69,6 +69,12 @@ export SCC             := $(strip $(CC))
 export SCXX            := $(strip $(CXX))
 export SFC             := $(strip $(FC))
 
+# `OPENACC_GPU_FLAGS` is conditionally defined by CIME to pass around GPU-related build options.
+ifneq ($(strip $(OPENACC_GPU_FLAGS)),)
+    override FFLAGS := $(strip $(FFLAGS)) $(OPENACC_GPU_FLAGS)
+    export FFLAGS
+endif
+
 # Check for optional features.
 is-enabled = $(if $(filter +$(1),$(sort $(strip $(OPTIONAL_MPAS_FEATURES)))),true,false)
 
