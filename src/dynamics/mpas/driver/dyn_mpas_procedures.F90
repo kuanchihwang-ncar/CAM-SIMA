@@ -388,7 +388,7 @@ contains
         integer, allocatable :: index_unique(:)
 
         character(:), allocatable :: array_c(:)
-        integer :: i, n
+        integer :: i, n, offset
         logical :: mask_unique(size(array))
 
         n = size(array)
@@ -418,32 +418,49 @@ contains
 
                 deallocate(array_c)
             type is (integer(int32))
+                ! Workaround for a bug in NVIDIA Fortran as of version 26.11. When an array expression is passed as
+                ! the actual argument to an unlimited polymorphic dummy argument, its lower bound incorrectly becomes
+                ! zero inside `select type`.
+                offset = lbound(array, 1) - 1
+
                 do i = 1, n
-                    if (.not. any(array(i) == array .and. mask_unique)) then
+                    if (.not. any(array(offset + i) == array .and. mask_unique)) then
                         mask_unique(i) = .true.
                     end if
                 end do
             type is (integer(int64))
+                ! See above for why `offset` is needed.
+                offset = lbound(array, 1) - 1
+
                 do i = 1, n
-                    if (.not. any(array(i) == array .and. mask_unique)) then
+                    if (.not. any(array(offset + i) == array .and. mask_unique)) then
                         mask_unique(i) = .true.
                     end if
                 end do
             type is (logical)
+                ! See above for why `offset` is needed.
+                offset = lbound(array, 1) - 1
+
                 do i = 1, n
-                    if (.not. any((array(i) .eqv. array) .and. mask_unique)) then
+                    if (.not. any((array(offset + i) .eqv. array) .and. mask_unique)) then
                         mask_unique(i) = .true.
                     end if
                 end do
             type is (real(real32))
+                ! See above for why `offset` is needed.
+                offset = lbound(array, 1) - 1
+
                 do i = 1, n
-                    if (.not. any(array(i) == array .and. mask_unique)) then
+                    if (.not. any(array(offset + i) == array .and. mask_unique)) then
                         mask_unique(i) = .true.
                     end if
                 end do
             type is (real(real64))
+                ! See above for why `offset` is needed.
+                offset = lbound(array, 1) - 1
+
                 do i = 1, n
-                    if (.not. any(array(i) == array .and. mask_unique)) then
+                    if (.not. any(array(offset + i) == array .and. mask_unique)) then
                         mask_unique(i) = .true.
                     end if
                 end do
