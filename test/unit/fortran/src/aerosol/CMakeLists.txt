@@ -36,7 +36,6 @@ add_library(aerosol_test_mocks
     mock_cam_constituents.F90
     mock_vert_coord.F90
 )
-target_compile_options(aerosol_test_mocks PRIVATE -ffree-line-length-none)
 target_include_directories(aerosol_test_mocks PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 
 # ========================================================================
@@ -46,7 +45,6 @@ add_library(table_interp_testlib
     ${UTILS_SRC}/table_interp_mod.F90
 )
 target_link_libraries(table_interp_testlib PUBLIC aerosol_test_mocks)
-target_compile_options(table_interp_testlib PRIVATE -ffree-line-length-none)
 
 add_pfunit_ctest(test_table_interp
     TEST_SOURCES test_table_interp.pf
@@ -62,7 +60,6 @@ add_library(rad_aer_defs_testlib
     ${CORE_UTILS}/string_core_utils.F90
 )
 target_link_libraries(rad_aer_defs_testlib PUBLIC aerosol_test_mocks)
-target_compile_options(rad_aer_defs_testlib PRIVATE -ffree-line-length-none)
 
 add_pfunit_ctest(test_parse_rad_specifier
     TEST_SOURCES test_parse_rad_specifier.pf
@@ -90,7 +87,6 @@ add_library(bulk_aero_testlib
     ${CCPP_STUB}
 )
 target_link_libraries(bulk_aero_testlib PUBLIC aerosol_test_mocks)
-target_compile_options(bulk_aero_testlib PRIVATE -ffree-line-length-none)
 
 add_pfunit_ctest(test_bulk_aerosol_properties
     TEST_SOURCES test_bulk_aerosol_properties.pf
@@ -108,7 +104,6 @@ add_library(insoluble_optics_testlib
     ${AEROSOL_SRC}/insoluble_aerosol_optics_mod.F90
 )
 target_link_libraries(insoluble_optics_testlib PUBLIC bulk_aero_testlib)
-target_compile_options(insoluble_optics_testlib PRIVATE -ffree-line-length-none)
 
 add_pfunit_ctest(test_insoluble_aerosol_optics
     TEST_SOURCES test_insoluble_aerosol_optics.pf
@@ -123,7 +118,6 @@ add_library(modal_aero_testlib
     modal_test_helpers.F90
 )
 target_link_libraries(modal_aero_testlib PUBLIC bulk_aero_testlib)
-target_compile_options(modal_aero_testlib PRIVATE -ffree-line-length-none)
 
 add_pfunit_ctest(test_modal_aerosol_properties
     TEST_SOURCES test_modal_aerosol_properties.pf
@@ -145,7 +139,6 @@ add_library(aero_instances_testlib
     mock_physics_grid.F90
 )
 target_link_libraries(aero_instances_testlib PUBLIC modal_aero_testlib)
-target_compile_options(aero_instances_testlib PRIVATE -ffree-line-length-none)
 
 add_pfunit_ctest(test_aerosol_instances
     TEST_SOURCES test_aerosol_instances.pf
