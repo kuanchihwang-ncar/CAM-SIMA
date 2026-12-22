@@ -204,7 +204,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(expected_p, expected_rho, expected_t)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: expected_p(:), expected_rho(:, :), expected_t(:)
 
@@ -326,7 +332,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(p, expected_pi)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: p(:)
             real(real64), allocatable, intent(out) :: expected_pi(:)
@@ -425,7 +437,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(dz, rho, expected_dp)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: dz(:), rho(:)
             real(real64), allocatable, intent(out) :: expected_dp(:, :)
@@ -550,7 +568,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(tv, z2, expected_p2)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: tv(:), z2(:)
             real(real64), allocatable, intent(out) :: expected_p2(:, :)
@@ -680,7 +704,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(p, expected_t, expected_theta)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: p(:)
             real(real64), allocatable, intent(out) :: expected_t(:, :), expected_theta(:)
@@ -810,7 +840,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(rho, expected_omega, expected_w)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: rho(:)
             real(real64), allocatable, intent(out) :: expected_omega(:, :), expected_w(:)
@@ -919,7 +955,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(expected_qv, expected_sh)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: expected_qv(:), expected_sh(:)
 
@@ -1035,7 +1077,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(qv, rhod, expected_t, expected_theta)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: qv(:), rhod(:)
             real(real64), allocatable, intent(out) :: expected_t(:), expected_theta(:, :, :)
@@ -1176,7 +1224,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(qv, expected_t, expected_tm)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: qv(:)
             real(real64), allocatable, intent(out) :: expected_t(:), expected_tm(:, :)
@@ -1295,7 +1349,13 @@ contains
     contains
         ! Generate test data in quadruple precision, truncate back to double precision at last, and regard them as true answers.
         subroutine generate_test_data(qv, expected_tm, expected_tv)
-            use, intrinsic :: iso_fortran_env, only: real64, real128
+            use, intrinsic :: iso_fortran_env, only: real64, &
+#ifdef __NVCOMPILER
+            ! nvfortran (as of version 26.11) does not support `real128`. Alias it to `real64`.
+            real128 => real64
+#else
+            real128
+#endif
 
             real(real64), allocatable, intent(out) :: qv(:)
             real(real64), allocatable, intent(out) :: expected_tm(:), expected_tv(:, :)
