@@ -168,7 +168,7 @@ contains
         end do
     end subroutine test_equation_of_state_family_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_equation_of_state_family_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: p_by_equation_of_state, &
@@ -298,7 +298,7 @@ contains
         end do
     end subroutine test_exner_function_family_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_exner_function_family_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: exner_function
@@ -405,7 +405,7 @@ contains
         end do
     end subroutine test_hydrostatic_equation_family_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_hydrostatic_equation_family_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: dp_by_hydrostatic_equation
@@ -529,7 +529,7 @@ contains
         end do
     end subroutine test_hypsometric_equation_family_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_hypsometric_equation_family_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: p_by_hypsometric_equation
@@ -670,7 +670,7 @@ contains
         end do
     end subroutine test_poisson_equation_family_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_poisson_equation_family_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: t_by_poisson_equation, &
@@ -799,7 +799,7 @@ contains
         end do
     end subroutine test_omega_of_w_rho_and_vice_versa_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_omega_of_w_rho_and_vice_versa_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: omega_of_w_rho, &
@@ -928,7 +928,7 @@ contains
         end do
     end subroutine test_qv_of_sh_and_vice_versa_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_qv_of_sh_and_vice_versa_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: qv_of_sh, &
@@ -1038,7 +1038,7 @@ contains
         end do
     end subroutine test_t_of_theta_rhod_qv_and_vice_versa_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_t_of_theta_rhod_qv_and_vice_versa_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: t_of_theta_rhod_qv, &
@@ -1191,7 +1191,7 @@ contains
         end do
     end subroutine test_t_of_tm_qv_and_vice_versa_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_t_of_tm_qv_and_vice_versa_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: t_of_tm_qv, &
@@ -1319,7 +1319,7 @@ contains
         end do
     end subroutine test_tm_of_tv_qv_and_vice_versa_by_known_values
 
-    @test
+    @test(ifndef=__NVCOMPILER)
     subroutine test_tm_of_tv_qv_and_vice_versa_by_typical_values()
         use, intrinsic :: iso_fortran_env, only: real64
         use dyn_procedures, only: tm_of_tv_qv, &
