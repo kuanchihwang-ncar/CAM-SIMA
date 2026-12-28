@@ -252,7 +252,7 @@ jobs:
     if: ${{ needs.conditional-check.outputs.should-run == 'true' }}
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/kuanchihwang/atm-sci-container:2026-06-12_${{ matrix.compiler }}_${{ matrix.mpi }}
+      image: ghcr.io/kuanchihwang/atm-sci-container:2026-12-25_${{ matrix.compiler }}_${{ matrix.mpi }}_${{ matrix.gpu }}
     env:
       CONTAINER_ENVIRONMENT: pfunit
       UNIT_TESTS_BUILD_TYPE: Debug
@@ -272,6 +272,12 @@ jobs:
         # Testing with a single MPI implementation is sufficient for now.
         mpi:
           - open-mpi-5
+        gpu:
+          - none
+        include:
+          - compiler: nvidia-2026
+            mpi: open-mpi-5
+            gpu: cuda-12
     timeout-minutes: 10
     steps:
       - name: Checkout CAM-SIMA
