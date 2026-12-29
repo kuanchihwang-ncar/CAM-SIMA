@@ -261,8 +261,6 @@ jobs:
       fail-fast: false
       matrix:
         compiler:
-          - gnu-11
-          - gnu-12
           - gnu-13
           - gnu-14
           - gnu-15
