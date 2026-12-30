@@ -29,8 +29,6 @@ jobs:
     name: Check if jobs should run
     runs-on: ubuntu-slim
     outputs:
-      # Encoded in base64 to preserve the matched paths exactly.
-      matched-paths: ${{ steps.conditional.outputs.matched-paths }}
       should-run: ${{ steps.conditional.outputs.should-run }}
     timeout-minutes: 1
     steps:
@@ -43,12 +41,6 @@ jobs:
           set -euo pipefail
 
           write_result_and_exit() {
-            if [ -f matched-paths.txt ]; then
-              echo "matched-paths=$(base64 -w 0 < matched-paths.txt)" >> "$GITHUB_OUTPUT"
-            else
-              echo "matched-paths=" >> "$GITHUB_OUTPUT"
-            fi
-
             case "$1" in
               false)
                 echo "Result: Skip jobs."
@@ -122,7 +114,7 @@ jobs:
           echo "Finding changed paths between $BASE_COMMIT..$HEAD_COMMIT..."
           git diff --name-only "$BASE_COMMIT..$HEAD_COMMIT" | tee changed-paths.txt || write_result_and_exit error
 
-          if grep -E '^\.github/workflows/mpas_dynamical_core_ci\.yml$|^src/dynamics/mpas/.+$' changed-paths.txt > matched-paths.txt; then
+          if grep -E '^\.github/workflows/mpas_dynamical_core_ci\.yml$|^src/dynamics/mpas/.+$' changed-paths.txt; then
             write_result_and_exit true
           else
             write_result_and_exit false

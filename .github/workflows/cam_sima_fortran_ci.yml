@@ -29,9 +29,9 @@ jobs:
     name: Check if jobs should run
     runs-on: ubuntu-slim
     outputs:
-      # Encoded in base64 to preserve the matched paths exactly.
-      matched-paths: ${{ steps.conditional.outputs.matched-paths }}
       should-run: ${{ steps.conditional.outputs.should-run }}
+      base-commit: ${{ steps.conditional.outputs.base-commit }}
+      head-commit: ${{ steps.conditional.outputs.head-commit }}
     timeout-minutes: 1
     steps:
       - name: Checkout CAM-SIMA
@@ -43,21 +43,19 @@ jobs:
           set -euo pipefail
 
           write_result_and_exit() {
-            if [ -f matched-paths.txt ]; then
-              echo "matched-paths=$(base64 -w 0 < matched-paths.txt)" >> "$GITHUB_OUTPUT"
-            else
-              echo "matched-paths=" >> "$GITHUB_OUTPUT"
-            fi
-
             case "$1" in
               false)
                 echo "Result: Skip jobs."
                 echo "should-run=$1" >> "$GITHUB_OUTPUT"
+                echo "base-commit=" >> "$GITHUB_OUTPUT"
+                echo "head-commit=" >> "$GITHUB_OUTPUT"
                 exit 0
                 ;;
               true)
                 echo "Result: Run jobs."
                 echo "should-run=$1" >> "$GITHUB_OUTPUT"
+                echo "base-commit=$2" >> "$GITHUB_OUTPUT"
+                echo "head-commit=$3" >> "$GITHUB_OUTPUT"
                 exit 0
                 ;;
               error|*)
@@ -108,8 +106,21 @@ jobs:
             workflow_dispatch)
               echo "Event is workflow dispatch."
 
+              HEAD_COMMIT="${{ github.sha }}"
+
+              if [ -z "$HEAD_COMMIT" ]; then
+                echo "HEAD_COMMIT is empty."
+                write_result_and_exit false
+              fi
+
+              echo "Fetching $HEAD_COMMIT..."
+              git fetch --depth=1 origin "$HEAD_COMMIT" || write_result_and_exit error
+
+              # Workflow dispatch can be triggered on a branch or a tag. There may not be a meaningful base commit.
+              BASE_COMMIT="$HEAD_COMMIT"
+
               # Always run jobs when triggered manually.
-              write_result_and_exit true
+              write_result_and_exit true "$BASE_COMMIT" "$HEAD_COMMIT"
               ;;
             *)
               echo "Event is unknown."
@@ -122,8 +133,8 @@ jobs:
           echo "Finding changed paths between $BASE_COMMIT..$HEAD_COMMIT..."
           git diff --name-only "$BASE_COMMIT..$HEAD_COMMIT" | tee changed-paths.txt || write_result_and_exit error
 
-          if grep -E '^\.github/workflows/cam_sima_fortran_ci\.yml$|^share$|^src/.+$|^test/unit/.+$' changed-paths.txt > matched-paths.txt; then
-            write_result_and_exit true
+          if grep -E '^\.github/workflows/cam_sima_fortran_ci\.yml$|^share$|^src/.+$|^test/unit/.+$' changed-paths.txt; then
+            write_result_and_exit true "$BASE_COMMIT" "$HEAD_COMMIT"
           else
             write_result_and_exit false
           fi
@@ -207,6 +218,7 @@ jobs:
     if: ${{ needs.conditional-check.outputs.should-run == 'true' }}
     runs-on: ubuntu-slim
     env:
+      BASE_REFERENCE: ${{ needs.conditional-check.outputs.base-commit }}
       FORTITUDE_VERSION: 0.10.*
       SOURCE_CODE_PATH: ${{ github.workspace }}
     timeout-minutes: 10
@@ -231,52 +243,39 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Retrieve the matched paths.
-          echo "${{ needs.conditional-check.outputs.matched-paths }}" | base64 -d > matched-paths.txt
+          source venv-fortitude/bin/activate
 
-          # Filter Fortran files for Fortitude.
-          # Fortitude will choke if it encounters non-Fortran files in the command line arguments.
-          if grep -E '[^/]+\.(F|f|F90|f90|pf)$' matched-paths.txt > filtered-paths.txt; then
-            set --
-            while IFS="" read -r LINE || [ -n "$LINE" ]; do
-              [ -f "$LINE" ] && set -- "$@" "$LINE"
-            done < filtered-paths.txt
+          : > "$SOURCE_CODE_PATH/source-code-linting.log"
 
-            # Fortitude will still choke if there are no command line arguments.
-            if [ "$#" -gt 0 ]; then
-              source venv-fortitude/bin/activate
+          echo "=== Fortitude errors ===" | tee -a "$SOURCE_CODE_PATH/source-code-linting.log"
 
-              : > "$SOURCE_CODE_PATH/source-code-linting.log"
+          # First run: report rules that are meant to fail the job if they are triggered.
+          # This pass determines the exit status of the lint job.
+          LINT_STATUS=0
+          fortitude \
+            --config-file "$SOURCE_CODE_PATH/test/fortitude-errors.toml" \
+            check \
+            --git-since "$BASE_REFERENCE" \
+            --output-format github \
+            "$SOURCE_CODE_PATH/src" "$SOURCE_CODE_PATH/test/unit" |
+              tee -a "$SOURCE_CODE_PATH/source-code-linting.log" |
+              sed -e "s|file=$SOURCE_CODE_PATH/|file=|g" || LINT_STATUS="${PIPESTATUS[0]}"
 
-              echo "=== Fortitude errors ===" | tee -a "$SOURCE_CODE_PATH/source-code-linting.log"
+          echo "" | tee -a "$SOURCE_CODE_PATH/source-code-linting.log"
+          echo "=== Fortitude warnings ===" | tee -a "$SOURCE_CODE_PATH/source-code-linting.log"
 
-              # First run: report rules that are meant to fail the job if they are triggered.
-              # This pass determines the exit status of the lint job.
-              LINT_STATUS=0
-              fortitude \
-                --config-file "$SOURCE_CODE_PATH/test/fortitude-errors.toml" \
-                check \
-                --output-format github \
-                "$@" |
-                  tee -a "$SOURCE_CODE_PATH/source-code-linting.log" |
-                  sed -e "s|file=$SOURCE_CODE_PATH/|file=|g" || LINT_STATUS="${PIPESTATUS[0]}"
+          # Second run: report warning-only rules, but don't fail the job.
+          fortitude \
+            --config-file "$SOURCE_CODE_PATH/test/fortitude.toml" \
+            check \
+            --exit-zero \
+            --git-since "$BASE_REFERENCE" \
+            --output-format github \
+            "$SOURCE_CODE_PATH/src" "$SOURCE_CODE_PATH/test/unit" |
+              tee -a "$SOURCE_CODE_PATH/source-code-linting.log" |
+              sed -e "s|^::error|::warning|g" -e "s|file=$SOURCE_CODE_PATH/|file=|g"
 
-              echo "" | tee -a "$SOURCE_CODE_PATH/source-code-linting.log"
-              echo "=== Fortitude warnings ===" | tee -a "$SOURCE_CODE_PATH/source-code-linting.log"
-
-              # Second run: report warning-only rules, but don't fail the job.
-              fortitude \
-                --config-file "$SOURCE_CODE_PATH/test/fortitude.toml" \
-                check \
-                --exit-zero \
-                --output-format github \
-                "$@" |
-                  tee -a "$SOURCE_CODE_PATH/source-code-linting.log" |
-                  sed -e "s|file=$SOURCE_CODE_PATH/|file=|g"
-
-              exit "$LINT_STATUS"
-            fi
-          fi
+          exit "$LINT_STATUS"
 
       - name: Upload Fortran source code linting log
         if: ${{ always() }}
